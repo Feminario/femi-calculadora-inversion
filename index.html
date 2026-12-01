@@ -44,7 +44,7 @@ header a{font-size:13px;font-weight:700;color:var(--morado);text-decoration:none
 @keyframes gira{to{transform:rotate(360deg)}}
 .card{background:var(--vidrio);-webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3);border:1px solid rgba(255,255,255,.6);
   border-radius:28px;padding:22px;box-shadow:0 18px 44px rgba(76,79,104,.14);min-width:0}
-.grid{display:grid;grid-template-columns:330px 1fr;gap:18px;align-items:start}
+.grid{display:grid;grid-template-columns:330px 1fr;gap:18px;align-items:stretch}
 /* Controles */
 .ctl{margin-bottom:20px}
 .ctl:last-child{margin-bottom:0}
@@ -60,16 +60,16 @@ input[type=range]:focus-visible{outline:3px solid var(--peri);outline-offset:6px
 .chips button{font:inherit;font-size:12.5px;font-weight:700;border:1.5px solid rgba(126,132,174,.3);background:#fff;color:var(--oscuro);padding:6px 12px;border-radius:99px;cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--morado);color:#fff;border-color:var(--morado)}
 /* Resultado principal */
-.pierdes{background:linear-gradient(135deg,var(--oscuro),#6c6f98);color:#fff;border-radius:28px;padding:22px 24px;position:relative;overflow:hidden;box-shadow:0 18px 40px rgba(76,79,104,.3)}
+.pierdes{display:flex;flex-direction:column;justify-content:center;min-width:0;background:linear-gradient(135deg,var(--oscuro),#6c6f98);color:#fff;border-radius:28px;padding:28px;position:relative;overflow:hidden;box-shadow:0 18px 40px rgba(76,79,104,.3)}
 .pierdes small{font-weight:700;font-size:13px;opacity:.85;letter-spacing:.3px}
-.pierdes .num{font-size:clamp(36px,7vw,58px);font-weight:800;line-height:1.05;margin:4px 0 6px;color:var(--verde)}
+.pierdes .num{font-size:clamp(40px,8vw,84px);font-weight:800;line-height:1.05;margin:4px 0 6px;color:var(--verde)}
 .pierdes p{margin:0;font-size:14px;opacity:.9}
 .pierdes img{position:absolute;right:-14px;top:-14px;width:90px;opacity:.9;animation:gira 22s linear infinite}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
-.kpi{background:#fff;border-radius:18px;padding:12px 14px;min-width:0}
-.kpi small{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--suave)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
+.kpi{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:12px 14px;min-width:0}
+.kpi small{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:rgba(255,255,255,.75)}
 .kpi small i{width:10px;height:10px;border-radius:3px;flex:none}
-.kpi b{display:block;font-family:'MuseoModerno',sans-serif;font-size:19px;color:var(--oscuro);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{display:block;font-family:'MuseoModerno',sans-serif;font-size:19px;color:#fff;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 h2{font-size:20px;color:var(--oscuro);margin:0 0 12px;font-weight:800}
 .sub{color:var(--suave);font-size:13px;font-weight:600;margin:0 0 12px}
 .sec{margin-top:18px}
@@ -110,8 +110,13 @@ h2{font-size:20px;color:var(--oscuro);margin:0 0 12px;font-weight:800}
   .hero .ilus img.pl{width:120px}
 }
 @media (max-width:480px){
-  .kpis{grid-template-columns:1fr 1fr}
-  .kpis .kpi:first-child{grid-column:1/-1}
+  .kpis{grid-template-columns:1fr;gap:8px}
+  .kpi{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px}
+  .kpi b{margin:0;font-size:17px}
+  .pierdes{padding:24px 20px}
+  #p-tit{display:block;padding-right:44px}
+  .kpi b{overflow:visible}
+  .pierdes img{width:64px;right:-12px;top:-12px}
   .fila{grid-template-columns:112px 1fr}.fila .q em{white-space:nowrap}
   .hero .ilus{display:none}.hero{grid-template-columns:1fr}
 }
@@ -126,7 +131,6 @@ h2{font-size:20px;color:var(--oscuro);margin:0 0 12px;font-weight:800}
   <section class="hero">
     <div>
       <h1>¿Cuánta plata <em>pierdes</em> por no invertir?</h1>
-      <p>Mueve los controles. Nada se guarda.</p>
     </div>
     <div class="ilus">
       <img class="forma f1" src="assets/forma-estrella-morada.png" alt="">
@@ -158,24 +162,21 @@ h2{font-size:20px;color:var(--oscuro);margin:0 0 12px;font-weight:800}
       </div>
     </div>
 
-    <div style="min-width:0">
-      <div class="card">
-        <h2>Así crece tu plata</h2>
-        <div class="chart" id="chart"></div>
-      </div>
-      <div class="pierdes sec" aria-live="polite">
-        <img src="assets/forma-sol.png" alt="">
-        <small id="p-tit">LO QUE DEJAS DE GANAR</small>
-        <div class="num" id="p-num">$0</div>
-        <p id="p-txt"></p>
-      </div>
+    <div class="pierdes" aria-live="polite">
+      <img src="assets/forma-sol.png" alt="">
+      <small id="p-tit">LO QUE DEJAS DE GANAR</small>
+      <div class="num" id="p-num">$0</div>
       <div class="kpis">
-        <div class="kpi"><small><i style="background:var(--morado)"></i>Invirtiendo</small><b id="k-inv"></b></div>
+        <div class="kpi"><small><i style="background:var(--verde)"></i>Invirtiendo</small><b id="k-inv"></b></div>
         <div class="kpi"><small><i id="k-hoy-c"></i><span id="k-hoy-t"></span></small><b id="k-hoy"></b></div>
         <div class="kpi"><small><i style="background:var(--durazno)"></i>Lo que pusiste tú</small><b id="k-tu"></b></div>
       </div>
-
     </div>
+  </div>
+
+  <div class="card sec">
+    <h2>Así crece tu plata</h2>
+    <div class="chart" id="chart"></div>
   </div>
 
   <div class="dos">
@@ -250,7 +251,7 @@ h2{font-size:20px;color:var(--oscuro);margin:0 0 12px;font-weight:800}
 
     var H = OP[S.hoy], inv = crece(S.ini, S.ap, OP[INV].t, S.an), hoy = crece(S.ini, S.ap, H.t, S.an), tu = S.ini + S.ap * 12 * S.an, pierde = inv - hoy;
     cuenta($("p-num"), prev.p || 0, pierde, cop); prev.p = pierde;
-    $("p-txt").textContent = pierde > 0 ? "En " + S.an + (S.an === 1 ? " año" : " años") + ", si tu plata sigue en " + H.n.toLowerCase() + " en vez de un portafolio diversificado." : "Mueve los controles para ver tu número.";
+    $("p-tit").textContent = "LO QUE DEJAS DE GANAR EN " + S.an + (S.an === 1 ? " AÑO" : " AÑOS");
     $("k-inv").textContent = cop(inv); $("k-hoy").textContent = cop(hoy); $("k-tu").textContent = cop(tu);
     $("k-hoy-t").textContent = H.n; $("k-hoy-c").style.background = H.c;
     grafica(); esperar(); dona(inv, tu);
@@ -259,7 +260,7 @@ h2{font-size:20px;color:var(--oscuro);margin:0 0 12px;font-weight:800}
   }
 
   function grafica() {
-    var cw = $("chart").clientWidth || 640, W = Math.max(300, Math.min(640, cw)), chico = W < 500, Hh = chico ? 250 : 300, L = chico ? 44 : 50, R = chico ? 64 : 120, T = 14, B = 28, w = W - L - R, h = Hh - T - B, n = S.an;
+    var cw = $("chart").clientWidth || 640, W = Math.max(300, Math.min(1100, cw)), chico = W < 500, Hh = chico ? 250 : 330, L = chico ? 44 : 50, R = chico ? 64 : 120, T = 14, B = 28, w = W - L - R, h = Hh - T - B, n = S.an;
     var max = crece(S.ini, S.ap, OP[INV].t, n) || 1;
     var x = function (y) { return L + y / n * w; }, yv = function (v) { return T + h - v / max * h; };
     var pasos = Math.min(n * 4, 160), pts = function (o) { var a = []; for (var i = 0; i <= pasos; i++) { var y = i / pasos * n; a.push([x(y), yv(crece(S.ini, S.ap, o.t, y))]); } return a; };
