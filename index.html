@@ -44,7 +44,7 @@ header a{font-size:13px;font-weight:700;color:var(--morado);text-decoration:none
 @keyframes gira{to{transform:rotate(360deg)}}
 .card{background:var(--vidrio);-webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3);border:1px solid rgba(255,255,255,.6);
   border-radius:28px;padding:22px;box-shadow:0 18px 44px rgba(76,79,104,.14);min-width:0}
-.grid{display:grid;grid-template-columns:330px 1fr;gap:18px;align-items:stretch}
+.grid{display:grid;grid-template-columns:330px 1fr;gap:18px;align-items:start}
 /* Controles */
 .ctl{margin-bottom:20px}
 .ctl:last-child{margin-bottom:0}
@@ -62,7 +62,7 @@ input[type=range]:focus-visible{outline:3px solid var(--peri);outline-offset:6px
 /* Resultado principal */
 .pierdes{display:flex;flex-direction:column;justify-content:center;min-width:0;background:linear-gradient(135deg,var(--oscuro),#6c6f98);color:#fff;border-radius:28px;padding:28px;position:relative;overflow:hidden;box-shadow:0 18px 40px rgba(76,79,104,.3)}
 .pierdes small{font-weight:700;font-size:13px;opacity:.85;letter-spacing:.3px}
-.pierdes .num{font-size:clamp(40px,8vw,84px);font-weight:800;line-height:1.05;margin:4px 0 6px;color:var(--verde)}
+.pierdes .num{white-space:nowrap;font-size:clamp(38px,7.5vw,76px);font-weight:800;line-height:1.05;margin:4px 0 6px;color:var(--verde)}
 .pierdes p{margin:0;font-size:14px;opacity:.9}
 .pierdes img{position:absolute;right:-14px;top:-14px;width:90px;opacity:.9;animation:gira 22s linear infinite}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
@@ -115,6 +115,7 @@ h2{font-size:20px;color:var(--oscuro);margin:0 0 12px;font-weight:800}
   .kpi b{margin:0;font-size:17px}
   .pierdes{padding:24px 20px}
   #p-tit{display:block;padding-right:44px}
+  .pierdes .num{white-space:normal}
   .kpi b{overflow:visible}
   .pierdes img{width:64px;right:-12px;top:-12px}
   .fila{grid-template-columns:112px 1fr}.fila .q em{white-space:nowrap}
@@ -162,21 +163,21 @@ h2{font-size:20px;color:var(--oscuro);margin:0 0 12px;font-weight:800}
       </div>
     </div>
 
-    <div class="pierdes" aria-live="polite">
-      <img src="assets/forma-sol.png" alt="">
-      <small id="p-tit">LO QUE DEJAS DE GANAR</small>
-      <div class="num" id="p-num">$0</div>
-      <div class="kpis">
-        <div class="kpi"><small><i style="background:var(--verde)"></i>Invirtiendo</small><b id="k-inv"></b></div>
-        <div class="kpi"><small><i id="k-hoy-c"></i><span id="k-hoy-t"></span></small><b id="k-hoy"></b></div>
-        <div class="kpi"><small><i style="background:var(--durazno)"></i>Lo que pusiste tú</small><b id="k-tu"></b></div>
-      </div>
+    <div class="card" style="min-width:0">
+      <h2>Así crece tu plata</h2>
+      <div class="chart" id="chart"></div>
     </div>
   </div>
 
-  <div class="card sec">
-    <h2>Así crece tu plata</h2>
-    <div class="chart" id="chart"></div>
+  <div class="pierdes sec" aria-live="polite">
+    <img src="assets/forma-sol.png" alt="">
+    <small id="p-tit">LO QUE DEJAS DE GANAR</small>
+    <div class="num" id="p-num">$0</div>
+    <div class="kpis">
+      <div class="kpi"><small><i style="background:var(--verde)"></i>Invirtiendo</small><b id="k-inv"></b></div>
+      <div class="kpi"><small><i id="k-hoy-c"></i><span id="k-hoy-t"></span></small><b id="k-hoy"></b></div>
+      <div class="kpi"><small><i style="background:var(--durazno)"></i>Lo que pusiste tú</small><b id="k-tu"></b></div>
+    </div>
   </div>
 
   <div class="dos">
