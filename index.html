@@ -76,10 +76,17 @@ h2{font-size:20px;color:var(--oscuro);margin:0 0 12px;font-weight:800}
 /* Gráfica de líneas */
 .chart{position:relative;touch-action:pan-y}
 .chart svg{width:100%;height:auto;display:block;overflow:visible}
-.chart .ax{font:600 11px 'Montserrat',sans-serif;fill:var(--suave)}
+
+.chart .ax{font:600 11.5px 'Montserrat',sans-serif;fill:var(--suave)}
 .chart .gl{stroke:rgba(126,132,174,.15)}
 .chart path.l{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.chart .tag{font:800 12px 'MuseoModerno',sans-serif}
+.chart .tag{font:800 14px 'MuseoModerno',sans-serif}
+.chart .tn{font:700 10.5px 'Montserrat',sans-serif;letter-spacing:.2px}
+.tip{position:absolute;top:8px;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 10px 26px rgba(76,79,104,.2);font-size:12px;display:grid;gap:3px;pointer-events:none;white-space:nowrap}
+.tip>b{font-family:'MuseoModerno',sans-serif;color:var(--oscuro);font-size:13px}
+.tip span{display:flex;align-items:center;gap:6px;color:var(--oscuro)}
+.tip i{width:10px;height:10px;border-radius:3px}
+.tip .tp{color:var(--rojo);border-top:1px solid rgba(126,132,174,.2);padding-top:4px;margin-top:2px}
 .ley{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12.5px;font-weight:600}
 .ley span{display:inline-flex;align-items:center;gap:6px}
 .ley i{width:14px;height:4px;border-radius:2px}
@@ -142,7 +149,7 @@ h2{font-size:20px;color:var(--oscuro);margin:0 0 12px;font-weight:800}
   </section>
 
   <div class="grid">
-    <div class="card" aria-label="Controles">
+    <div class="card" id="controles" aria-label="Controles">
       <div class="ctl">
         <div class="top"><label for="ap">Cada mes aparto</label><output id="o-ap"></output></div>
         <input type="range" id="ap" min="0" max="60" step="1">
@@ -158,8 +165,8 @@ h2{font-size:20px;color:var(--oscuro);margin:0 0 12px;font-weight:800}
         <div class="chips" data-for="an"><button data-v="5">5 años</button><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button></div>
       </div>
       <div class="ctl">
-        <div class="top"><label>Hoy mi plata está en</label></div>
-        <div class="chips" id="hoy"><button data-v="0">El colchón</button><button data-v="1">Cuenta de ahorros</button><button data-v="2">CDT</button></div>
+        <div class="top"><label>¿Dónde tienes tu plata hoy?</label></div>
+        <div class="chips" id="hoy"><button data-v="0">Sin invertir</button><button data-v="1">Cuenta de ahorros</button><button data-v="2">CDT</button></div>
       </div>
     </div>
 
@@ -198,10 +205,10 @@ h2{font-size:20px;color:var(--oscuro);margin:0 0 12px;font-weight:800}
 (function () {
   // Supuestos EDUCATIVOS de rentabilidad efectiva anual (no son una promesa). Cámbialos aquí.
   var OP = [
-    { n: "El colchón", t: 0, c: "#C9C6D6", dash: "5 6" },
-    { n: "Cuenta de ahorros", t: 0.01, c: "#C2CBFF" },
-    { n: "CDT", t: 0.09, c: "#CEA2DD" },
-    { n: "Portafolio diversificado", t: 0.11, c: "#7E84AE" }
+    { n: "Guardada sin invertir", corto: "Sin invertir", t: 0, c: "#C9C6D6", txt: "#9A97AE", dash: "5 6" },
+    { n: "Cuenta de ahorros", corto: "Ahorros", t: 0.01, c: "#C2CBFF", txt: "#7C86C9" },
+    { n: "CDT", corto: "CDT", t: 0.09, c: "#CEA2DD", txt: "#B67FC8" },
+    { n: "Portafolio diversificado", corto: "Portafolio", t: 0.11, c: "#7E84AE" }
   ];
   var INV = 3;
 
@@ -261,34 +268,53 @@ h2{font-size:20px;color:var(--oscuro);margin:0 0 12px;font-weight:800}
   }
 
   function grafica() {
-    var cw = $("chart").clientWidth || 640, W = Math.max(300, Math.min(1100, cw)), chico = W < 500, Hh = chico ? 250 : 330, L = chico ? 44 : 50, R = chico ? 64 : 120, T = 14, B = 28, w = W - L - R, h = Hh - T - B, n = S.an;
-    var max = crece(S.ini, S.ap, OP[INV].t, n) || 1;
+    var box = $("chart"), cw = box.clientWidth || 640, W = Math.max(300, Math.min(1100, cw)), chico = W < 520;
+    var ctl = $("controles"), Hh = chico ? 270 : Math.max(320, Math.min(520, (ctl ? ctl.offsetHeight : 420) - 96));
+    var L = chico ? 46 : 58, R = chico ? 92 : 150, T = 16, B = 30, w = W - L - R, h = Hh - T - B, n = S.an;
+    var top = crece(S.ini, S.ap, OP[INV].t, n) || 1, paso = nice(top / 4), max = Math.ceil(top / paso) * paso;
     var x = function (y) { return L + y / n * w; }, yv = function (v) { return T + h - v / max * h; };
-    var pasos = Math.min(n * 4, 160), pts = function (o) { var a = []; for (var i = 0; i <= pasos; i++) { var y = i / pasos * n; a.push([x(y), yv(crece(S.ini, S.ap, o.t, y))]); } return a; };
-    var P = OP.map(pts), d = function (a) { return "M" + a.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join("L"); };
-    var gap = d(P[INV]) + "L" + P[S.hoy].slice().reverse().map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join("L") + "Z";
-    var s = '<svg viewBox="0 0 ' + W + " " + Hh + '" role="img" aria-label="Crecimiento de tu plata en cada opción"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CEA2DD" stop-opacity=".55"/><stop offset="1" stop-color="#C2CBFF" stop-opacity=".15"/></linearGradient></defs>';
-    for (var k = 0; k <= 4; k++) { var v = max * k / 4, yy = yv(v); s += '<line class="gl" x1="' + L + '" x2="' + (L + w) + '" y1="' + yy + '" y2="' + yy + '"/><text class="ax" x="' + (L - 8) + '" y="' + (yy + 4) + '" text-anchor="end">' + (k ? corto(v) : "0") + "</text>"; }
+    var pasos = Math.min(n * 6, 200), pts = function (o) { var a = []; for (var i = 0; i <= pasos; i++) { var y = i / pasos * n; a.push([x(y), yv(crece(S.ini, S.ap, o.t, y))]); } return a; };
+    var P = OP.map(pts), seg = function (a) { return a.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join("L"); }, d = function (a) { return "M" + seg(a); };
+    var gap = d(P[INV]) + "L" + seg(P[S.hoy].slice().reverse()) + "Z";
+    var s = '<svg viewBox="0 0 ' + W + " " + Hh + '" role="img" aria-label="Crecimiento de tu plata en cada opción"><defs>' +
+      '<linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CEA2DD" stop-opacity=".6"/><stop offset="1" stop-color="#C2CBFF" stop-opacity=".12"/></linearGradient></defs>';
+    for (var v = 0; v <= max + 1; v += paso) { var yy = yv(v); s += '<line class="gl" x1="' + L + '" x2="' + (L + w) + '" y1="' + yy + '" y2="' + yy + '"/><text class="ax" x="' + (L - 10) + '" y="' + (yy + 4) + '" text-anchor="end">' + (v ? corto(v) : "0") + "</text>"; }
     var ticks = n <= (chico ? 5 : 10) ? 1 : n <= 20 ? 5 : 10;
-    for (var t = 0; t <= n; t += ticks) s += '<text class="ax" x="' + x(t) + '" y="' + (Hh - 6) + '" text-anchor="middle">' + (t ? (chico ? "" : "año ") + t : "hoy") + "</text>";
+    for (var t = 0; t <= n; t += ticks) s += '<text class="ax" x="' + x(t) + '" y="' + (Hh - 8) + '" text-anchor="middle">' + (t ? (chico ? "" : "año ") + t : "hoy") + "</text>";
     s += '<path d="' + gap + '" fill="url(#gg)"/>';
-    
-    OP.forEach(function (o, i) { s += '<path class="l" d="' + d(P[i]) + '" stroke="' + o.c + '" stroke-width="' + (i === INV ? 4.5 : i === S.hoy ? 3.5 : 2.5) + '"' + (o.dash ? ' stroke-dasharray="' + o.dash + '"' : "") + "/>"; });
-    // Etiquetas al final de cada línea, sin que se monten
-    var ends = OP.map(function (o, i) { return { i: i, y: P[i][P[i].length - 1][1] }; }).sort(function (a, b) { return a.y - b.y; });
-    for (var j = 1; j < ends.length; j++) if (ends[j].y - ends[j - 1].y < 15) ends[j].y = ends[j - 1].y + 15;
-    ends.forEach(function (e) { s += '<text class="tag" x="' + (L + w + 8) + '" y="' + (e.y + 4) + '" fill="' + (e.i === 0 ? "#8A90B8" : OP[e.i].c === "#C2CBFF" ? "#7C86C9" : OP[e.i].c) + '">' + corto(crece(S.ini, S.ap, OP[e.i].t, n)) + "</text>"; });
-    if (hover !== null && hover <= n) {
-      var hx = x(hover);
-      s += '<line x1="' + hx + '" x2="' + hx + '" y1="' + T + '" y2="' + (T + h) + '" stroke="#4C4F68" stroke-dasharray="3 4"/>';
-      OP.forEach(function (o) { s += '<circle cx="' + hx + '" cy="' + yv(crece(S.ini, S.ap, o.t, hover)) + '" r="5" fill="#fff" stroke="' + o.c + '" stroke-width="3"/>'; });
+    OP.forEach(function (o, i) {
+      var clave = i === INV || i === S.hoy;
+      s += '<path class="l" d="' + d(P[i]) + '" stroke="' + o.c + '" stroke-width="' + (i === INV ? 5 : clave ? 4 : 2.5) + '" opacity="' + (clave ? 1 : .55) + '"' + (o.dash ? ' stroke-dasharray="' + o.dash + '"' : "") + "/>";
+    });
+    // Punto final y etiqueta (nombre + cifra) de cada línea, sin que se monten
+    var ends = OP.map(function (o, i) { return { i: i, y0: P[i][P[i].length - 1][1], y: P[i][P[i].length - 1][1] }; }).sort(function (a, b) { return a.y - b.y; });
+    var esp = chico ? 26 : 32;
+    for (var j = 1; j < ends.length; j++) if (ends[j].y - ends[j - 1].y < esp) ends[j].y = ends[j - 1].y + esp;
+    var exceso = ends[ends.length - 1].y - (T + h); if (exceso > 0) ends.forEach(function (e) { e.y -= exceso; });
+    ends.forEach(function (e) {
+      var o = OP[e.i], col = o.txt || o.c, clave = e.i === INV || e.i === S.hoy;
+      s += '<circle cx="' + (L + w) + '" cy="' + e.y0 + '" r="' + (clave ? 5 : 3.5) + '" fill="' + o.c + '"/>';
+      s += '<text x="' + (L + w + 12) + '" y="' + (e.y - 3) + '" class="tn" fill="#8A90B8">' + o.corto + '</text><text x="' + (L + w + 12) + '" y="' + (e.y + 12) + '" class="tag" fill="' + col + '" opacity="' + (clave ? 1 : .7) + '">' + corto(crece(S.ini, S.ap, o.t, n)) + "</text>";
+    });
+    var hv = hover !== null && hover < n ? hover : null;
+    if (hv !== null) {
+      var hx = x(hv);
+      s += '<line x1="' + hx + '" x2="' + hx + '" y1="' + T + '" y2="' + (T + h) + '" stroke="#4C4F68" stroke-opacity=".35" stroke-dasharray="3 4"/>';
+      OP.forEach(function (o, i) { s += '<circle cx="' + hx + '" cy="' + yv(crece(S.ini, S.ap, o.t, hv)) + '" r="' + (i === INV ? 6 : 4.5) + '" fill="#fff" stroke="' + o.c + '" stroke-width="3"/>'; });
     }
-    s += '<rect x="' + L + '" y="' + T + '" width="' + w + '" height="' + h + '" fill="transparent" id="zona"/></svg>';
-    $("chart").innerHTML = s;
-    var svg = $("chart").querySelector("svg");
+    s += "</svg>";
+    if (hv !== null) {
+      var a = crece(S.ini, S.ap, OP[INV].t, hv), b = crece(S.ini, S.ap, OP[S.hoy].t, hv), izq = x(hv) / W * 100 > 55;
+      s += '<div class="tip" style="' + (izq ? "right:" + ((W - x(hv)) / W * 100 + 2) : "left:" + (x(hv) / W * 100 + 2)) + '%"><b>' + (hv ? "Año " + hv : "Hoy") + "</b>" +
+        [INV, S.hoy].map(function (i) { return '<span><i style="background:' + OP[i].c + '"></i>' + OP[i].corto + " <b>" + cop(i === INV ? a : b) + "</b></span>"; }).join("") +
+        '<span class="tp">Pierdes <b>' + cop(a - b) + "</b></span></div>";
+    }
+    box.innerHTML = s;
+    var svg = box.querySelector("svg");
     function mueve(ev) { var r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * W, y = Math.round((px - L) / w * n); y = Math.max(0, Math.min(n, y)); if (y !== hover) { hover = y; grafica(); } }
-    svg.onpointermove = mueve; svg.onpointerdown = mueve; svg.onpointerleave = function () { hover = null; grafica(); };
+    svg.onpointermove = mueve; svg.onpointerdown = mueve; box.onpointerleave = function () { hover = null; grafica(); };
   }
+  function nice(v) { var e = Math.pow(10, Math.floor(Math.log10(v || 1))), f = v / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e; }
 
   function esperar() {
     var n = S.an, opts = [0, 1, 3, 5].filter(function (e) { return e < n; });
