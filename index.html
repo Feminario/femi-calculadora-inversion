@@ -70,7 +70,7 @@ input[type=range]:focus-visible{outline:3px solid var(--peri);outline-offset:6px
 .kpi small{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--suave)}
 .kpi small i{width:10px;height:10px;border-radius:3px;flex:none}
 .kpi b{display:block;font-family:'MuseoModerno',sans-serif;font-size:19px;color:var(--oscuro);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-h2{font-size:20px;color:var(--oscuro);margin:0 0 2px;font-weight:800}
+h2{font-size:20px;color:var(--oscuro);margin:0 0 12px;font-weight:800}
 .sub{color:var(--suave);font-size:13px;font-weight:600;margin:0 0 12px}
 .sec{margin-top:18px}
 /* Gráfica de líneas */
@@ -159,7 +159,11 @@ h2{font-size:20px;color:var(--oscuro);margin:0 0 2px;font-weight:800}
     </div>
 
     <div style="min-width:0">
-      <div class="pierdes" aria-live="polite">
+      <div class="card">
+        <h2>Así crece tu plata</h2>
+        <div class="chart" id="chart"></div>
+      </div>
+      <div class="pierdes sec" aria-live="polite">
         <img src="assets/forma-sol.png" alt="">
         <small id="p-tit">LO QUE DEJAS DE GANAR</small>
         <div class="num" id="p-num">$0</div>
@@ -171,32 +175,20 @@ h2{font-size:20px;color:var(--oscuro);margin:0 0 2px;font-weight:800}
         <div class="kpi"><small><i style="background:var(--durazno)"></i>Lo que pusiste tú</small><b id="k-tu"></b></div>
       </div>
 
-      <div class="card sec">
-        <h2>Así crece tu plata</h2>
-        <p class="sub">Toca o pasa el dedo por la gráfica para ver cada año.</p>
-        <div class="chart" id="chart"></div>
-        <div class="ley" id="ley"></div>
-      </div>
     </div>
   </div>
 
   <div class="dos">
     <div class="card sec">
       <h2>El costo de esperar</h2>
-      <p class="sub" id="esp-sub"></p>
       <div class="esp" id="esp"></div>
     </div>
     <div class="card sec">
       <h2>¿Quién puso la plata?</h2>
-      <p class="sub">Invirtiendo, al final del plazo.</p>
       <div class="dona" id="dona"></div>
     </div>
   </div>
 
-  <div class="cta">
-    <div><b>No tienes que aprender a invertir sola.</b><span>En el Club 365 armamos juntas tu portafolio.</span></div>
-    <a class="btn" href="https://www.feminario.co/store" target="_blank" rel="noopener">Conocer el Club 365</a>
-  </div>
   <p class="nota" id="nota"></p>
 </div>
 
@@ -291,8 +283,6 @@ h2{font-size:20px;color:var(--oscuro);margin:0 0 2px;font-weight:800}
     }
     s += '<rect x="' + L + '" y="' + T + '" width="' + w + '" height="' + h + '" fill="transparent" id="zona"/></svg>';
     $("chart").innerHTML = s;
-    var yr = hover !== null && hover <= n ? hover : n;
-    $("ley").innerHTML = '<span style="font-weight:800;color:var(--oscuro)">' + (yr === n ? "Al final" : "Año " + yr) + ":</span>" + OP.map(function (o) { return '<span><i style="background:' + o.c + '"></i>' + o.n + " <b>" + cop(crece(S.ini, S.ap, o.t, yr)) + "</b></span>"; }).join("") + '<span><i style="height:12px;width:14px;border-radius:3px;background:linear-gradient(#CEA2DD,#C2CBFF);opacity:.8"></i><b style="color:#B24A72">Lo que pierdes: ' + cop(crece(S.ini, S.ap, OP[INV].t, yr) - crece(S.ini, S.ap, OP[S.hoy].t, yr)) + "</b></span>";
     var svg = $("chart").querySelector("svg");
     function mueve(ev) { var r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * W, y = Math.round((px - L) / w * n); y = Math.max(0, Math.min(n, y)); if (y !== hover) { hover = y; grafica(); } }
     svg.onpointermove = mueve; svg.onpointerdown = mueve; svg.onpointerleave = function () { hover = null; grafica(); };
@@ -301,7 +291,6 @@ h2{font-size:20px;color:var(--oscuro);margin:0 0 2px;font-weight:800}
   function esperar() {
     var n = S.an, opts = [0, 1, 3, 5].filter(function (e) { return e < n; });
     var base = crece(S.ini, S.ap, OP[INV].t, n);
-    $("esp-sub").textContent = "Invirtiendo lo mismo cada mes, lo que tendrías en " + n + (n === 1 ? " año" : " años") + " según cuándo empiezas.";
     $("esp").innerHTML = opts.map(function (e) {
       // Mientras espera, la plata (y lo que aparta esos años) sigue en su opción de hoy; después la invierte
       var v = e ? crece(crece(S.ini, S.ap, OP[S.hoy].t, e), S.ap, OP[INV].t, n - e) : base;
